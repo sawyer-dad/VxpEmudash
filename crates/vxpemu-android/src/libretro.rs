@@ -123,7 +123,7 @@ impl CoreApi {
         }
 
         Ok(Self {
-            handle: handle as usize,
+            _handle: handle as usize,
             set_environment: required!("retro_set_environment", unsafe extern "C" fn(Option<EnvironmentCallback>)),
             set_video_refresh: required!("retro_set_video_refresh", unsafe extern "C" fn(Option<VideoRefreshCallback>)),
             set_audio_sample: required!("retro_set_audio_sample", unsafe extern "C" fn(Option<AudioSampleCallback>)),

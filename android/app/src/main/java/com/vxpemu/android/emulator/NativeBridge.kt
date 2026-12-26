@@ -9,6 +9,9 @@ object NativeBridge {
 
     init {
         try {
+            // Load the completed libretro core in the same class-loader
+            // namespace before the bridge dynamically opens it by path.
+            System.loadLibrary("vxpemu")
             System.loadLibrary("vxpemu_android")
         } catch (error: UnsatisfiedLinkError) {
             loadError = error.message ?: "The Android native library could not be loaded"
