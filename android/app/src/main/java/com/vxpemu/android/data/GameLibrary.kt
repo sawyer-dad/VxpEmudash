@@ -56,7 +56,9 @@ class GameLibrary(private val context: Context) {
             val uri = child.uri.toString()
             val bytes = readPackage(child)
             val metadata = bytes?.let { inspect(it, name) }
-            val size = if (metadata != null) child.length().let { if (it > 0) it else bytes.size.toLong() } else child.length()
+            val size = child.length().let { length ->
+                if (length > 0) length else bytes?.size?.toLong() ?: 0L
+            }
             val key = sha256(uri)
             val icon = metadata?.iconPng?.let(::decodeIcon)
             val displayName = metadata?.name?.takeIf { it.isNotBlank() }

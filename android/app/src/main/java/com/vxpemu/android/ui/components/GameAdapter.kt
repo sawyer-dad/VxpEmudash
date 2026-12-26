@@ -32,7 +32,10 @@ class GameAdapter(
         private val subtitle = view.findViewById<TextView>(R.id.game_subtitle)
 
         init {
-            card.setOnClickListener { onGameClick(getItem(bindingAdapterPosition)) }
+            card.setOnClickListener {
+                val position = bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) onGameClick(getItem(position))
+            }
         }
 
         fun bind(game: GameEntry) {

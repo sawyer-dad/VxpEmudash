@@ -119,6 +119,23 @@ jobs:
             done
           fi
 
+      - name: Emit build log annotations
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path(__import__('os').environ['RUNNER_TEMP']) / 'android-build.log'
+          if log.exists():
+              lines = log.read_text(errors='replace').splitlines()[-400:]
+              for line in lines:
+                  line = re.sub(r'\x1b\[[0-9;]*m', '', line)
+                  if not line:
+                      continue
+                  escaped = line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print(f'::error::{escaped}')
+          PY
+
       - name: Keep build log for diagnosis
         if: always()
         uses: actions/upload-artifact@v7

@@ -135,12 +135,12 @@ fn icon_score(name: &str) -> u32 {
 
 fn decode_png(bytes: &[u8]) -> Option<Vec<u8>> {
     let decoded = image::load_from_memory(bytes).ok()?;
-    let (width, height) = decoded.dimensions();
+    let (width, height) = (decoded.width(), decoded.height());
     if width == 0 || height == 0 || width > 4096 || height > 4096 {
         return None;
     }
     let rgba = decoded.to_rgba8();
-    let mut output = Cursor::new(Vec::new());
+    let mut output = Cursor::new(Vec::<u8>::new());
     DynamicImage::ImageRgba8(rgba)
         .write_to(&mut output, ImageFormat::Png)
         .ok()?;

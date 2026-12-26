@@ -49,5 +49,6 @@ vxp_game/
 /android/app/build/
 /android/local.properties
 /android/app/src/main/jniLibs/
+/dist/
 *.apk
 *.apk.sha256

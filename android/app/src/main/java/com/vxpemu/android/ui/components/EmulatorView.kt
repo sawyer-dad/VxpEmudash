@@ -37,19 +37,18 @@ class EmulatorView @JvmOverloads constructor(
         val height = NativeBridge.nativeFrameHeight()
         if (width <= 0 || height <= 0 || width > 4096 || height > 4096) return
         val count = width * height
-        var buffer = pixelBuffer
-        if (buffer == null || buffer.capacity() < count * 4) {
-            buffer = ByteBuffer.allocateDirect(count * 4).order(ByteOrder.nativeOrder())
-            pixelBuffer = buffer
-        }
-        if (!NativeBridge.nativeCopyFrame(buffer)) return
+        val directBuffer = pixelBuffer?.takeIf { it.capacity() >= count * 4 }
+            ?: ByteBuffer.allocateDirect(count * 4).order(ByteOrder.nativeOrder()).also {
+                pixelBuffer = it
+            }
+        if (!NativeBridge.nativeCopyFrame(directBuffer)) return
         if (bitmap == null || bitmap!!.width != width || bitmap!!.height != height) {
             bitmap?.recycle()
             bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             frameWidth = width
             frameHeight = height
         }
-        val pixels = buffer.asIntBuffer()
+        val pixels = directBuffer.asIntBuffer()
         pixels.position(0)
         pixels.limit(count)
         bitmap?.copyPixelsFromBuffer(pixels)

@@ -12,7 +12,7 @@ object FolderPermissions {
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION,
             )
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
             // Some document providers do not offer persistable permission. The
             // URI still works for this session and the next import can be repeated.
         }

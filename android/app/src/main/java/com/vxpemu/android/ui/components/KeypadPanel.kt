@@ -26,7 +26,6 @@ class KeypadPanel @JvmOverloads constructor(
         val grid = GridLayout(context).apply {
             columnCount = 3
             rowCount = 7
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
             setPadding(8, 4, 8, 4)
         }
         val keys = listOf(
