@@ -63,12 +63,13 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showPage(fragment: Fragment, itemId: Int) {
+    private fun showPage(fragment: Fragment, itemId: Int): Boolean {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()
         if (findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId != itemId) {
             findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId = itemId
         }
+        return true
     }
 }
