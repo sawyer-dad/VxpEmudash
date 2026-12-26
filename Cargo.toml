@@ -4,6 +4,7 @@ members = [
     "crates/vxpemu-core",
     "crates/vxpemu",
     "crates/vxpemu-libretro",
+    "crates/vxpemu-android",
 ]
 # The libretro buildbot runs a bare `cargo build --release --target <triple>` at
 # the repo root. Restrict the default build set to the libretro core so the CI

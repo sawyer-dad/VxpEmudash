@@ -1,0 +1,105 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - "crates/vxpemu-android/**"
+      - "crates/vxpemu-core/**"
+      - "crates/vxpemu-libretro/**"
+      - "scripts/build-android-apk.sh"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - "crates/vxpemu-android/**"
+      - "crates/vxpemu-core/**"
+      - "crates/vxpemu-libretro/**"
+      - "scripts/build-android-apk.sh"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build signed Android APK (32/64-bit)
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          android-sdk: 35
+          cmdline-tools-version: latest
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Cache Rust artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          key: android-apk
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Create a CI release signing key when no production key is configured
+        if: env.ANDROID_KEYSTORE_PATH == ''
+        run: |
+          # The ephemeral key makes CI artifacts installable. Production
+          # maintainers can provide the same environment variables as secrets.
+          CI_KEYSTORE_PASSWORD="$(openssl rand -hex 32)"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/vxpemu-ci.keystore" \
+            -storepass "$CI_KEYSTORE_PASSWORD" -keypass "$CI_KEYSTORE_PASSWORD" \
+            -alias vxpemu -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=VxpEmu CI, OU=Development, O=VxpEmu, L=Jakarta, ST=Jakarta, C=ID"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/vxpemu-ci.keystore"
+            echo "ANDROID_KEYSTORE_PASSWORD=$CI_KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=vxpemu"
+            echo "ANDROID_KEY_PASSWORD=$CI_KEYSTORE_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK and checksum
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: ./scripts/build-android-apk.sh
+
+      - name: Verify checksum and package contents
+        run: |
+          cd dist
+          sha256sum -c VxpEmu-0.1.0.apk.sha256
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
+          unzip -l VxpEmu-0.1.0.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/libvxpemu(_android)?\.so'
+
+      - name: Upload APK and checksum only
+        uses: actions/upload-artifact@v7
+        with:
+          name: vxpemu-android-release
+          path: |
+            dist/VxpEmu-0.1.0.apk
+            dist/VxpEmu-0.1.0.apk.sha256
+          if-no-files-found: error
+          retention-days: 30

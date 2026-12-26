@@ -1,0 +1,20 @@
+[package]
+name = "vxpemu-android"
+description = "Android JNI bridge for the VxpEmu VRE/MRE emulator core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "vxpemu_android"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+vxpemu-core.workspace = true
+log.workspace = true
+image.workspace = true
+jni = "0.21"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.13"

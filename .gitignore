@@ -42,3 +42,12 @@ tmp/
 
 # Game corpus (never commit or redistribute)
 vxp_game/
+
+# Android build outputs and locally staged native libraries
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/app/src/main/jniLibs/
+*.apk
+*.apk.sha256
