@@ -106,21 +106,21 @@ class GameLibrary(private val context: Context) {
         null
     }
 
-    private fun decodeIcon(bytes: ByteArray): Bitmap? = try {
-        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        if (decoded == null) return null
-        val largest = maxOf(decoded.width, decoded.height)
-        if (largest <= 256) decoded else {
+    private fun decodeIcon(bytes: ByteArray): Bitmap? {
+        try {
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+            val largest = maxOf(decoded.width, decoded.height)
+            if (largest <= 256) return decoded
             val scale = 256f / largest
-            Bitmap.createScaledBitmap(
+            return Bitmap.createScaledBitmap(
                 decoded,
                 maxOf(1, (decoded.width * scale).toInt()),
                 maxOf(1, (decoded.height * scale).toInt()),
                 true,
             )
+        } catch (_: Exception) {
+            return null
         }
-    } catch (_: Exception) {
-        null
     }
 
     private fun isPackage(name: String): Boolean {

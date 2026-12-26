@@ -301,7 +301,7 @@ class GameActivity : AppCompatActivity() {
         KeyEvent.KEYCODE_BUTTON_B -> KeyMapping(0, false)
         KeyEvent.KEYCODE_BUTTON_X -> KeyMapping(9, false)
         KeyEvent.KEYCODE_BUTTON_Y -> KeyMapping(1, false)
-        KeyEvent.KEYCODE_BUTTON_L3 -> KeyMapping(14, false)
+        KeyEvent.KEYCODE_BUTTON_THUMBL -> KeyMapping(14, false)
         KeyEvent.KEYCODE_BUTTON_L1 -> KeyMapping(10, false)
         KeyEvent.KEYCODE_X -> KeyMapping(120, true)
         KeyEvent.KEYCODE_Z -> KeyMapping(122, true)

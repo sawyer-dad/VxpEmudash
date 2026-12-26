@@ -2,7 +2,7 @@ package com.vxpemu.android
 
 import android.net.Uri
 import android.os.Bundle
-import androidx.activity.result.contract.OpenDocumentTree
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -17,7 +17,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
     private val libraryViewModel: LibraryViewModel by viewModels()
-    private val folderPicker = registerForActivityResult(OpenDocumentTree()) { uri ->
+    private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) onFolderSelected(uri)
     }
 

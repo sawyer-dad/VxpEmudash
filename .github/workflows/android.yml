@@ -124,9 +124,20 @@ jobs:
           if log.exists():
               text = re.sub(r'\x1b\[[0-9;]*m', '', log.read_text(errors='replace'))
               lines = [line.rstrip() for line in text.splitlines() if line.strip()]
-              tail = '\n'.join(lines[-80:])
-              escaped = tail.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-              print(f'::error title=Android-build-failed::Last 80 log lines:%0A{escaped}')
+              chunks = []
+              current = ''
+              for line in lines[-80:]:
+                  candidate = line if not current else current + '\n' + line
+                  if current and len(candidate) > 3000:
+                      chunks.append(current)
+                      current = line
+                  else:
+                      current = candidate
+              if current:
+                  chunks.append(current)
+              for index, chunk in enumerate(chunks, start=1):
+                  escaped = chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print(f'::error title=Android-build-failed-{index}::Part {index}/{len(chunks)}:%0A{escaped}')
           PY
 
       - name: Keep build log for diagnosis
