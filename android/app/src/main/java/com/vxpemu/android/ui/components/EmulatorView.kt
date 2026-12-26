@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.vxpemu.android.emulator.NativeBridge
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /** Presents the core's RGB565 frames and forwards touch as libretro pointer input. */
 class EmulatorView @JvmOverloads constructor(
@@ -38,7 +39,7 @@ class EmulatorView @JvmOverloads constructor(
         val count = width * height
         var buffer = pixelBuffer
         if (buffer == null || buffer.capacity() < count * 4) {
-            buffer = ByteBuffer.allocateDirect(count * 4)
+            buffer = ByteBuffer.allocateDirect(count * 4).order(ByteOrder.nativeOrder())
             pixelBuffer = buffer
         }
         if (!NativeBridge.nativeCopyFrame(buffer)) return

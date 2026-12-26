@@ -13,6 +13,10 @@ export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-z,max-page-size=16384"
 ABIS=(arm64-v8a armeabi-v7a x86 x86_64)
 TRIPLES=(aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android)
 
+# These are generated, ignored directories. Clean them so a failed or older
+# build can never leave stale native libraries or release files behind.
+rm -rf android/app/src/main/jniLibs dist
+
 cargo ndk \
   -t arm64-v8a -t armeabi-v7a -t x86 -t x86_64 \
   --platform 28 \
