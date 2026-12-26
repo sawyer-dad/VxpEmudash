@@ -27,7 +27,7 @@ sha256sum -c VxpEmu-0.1.0.apk.sha256
 ```
 
 Install `VxpEmu-0.1.0.apk` using your device's normal Android package
- installer flow. No storage permission prompt is required for the game
+installer flow. No storage permission prompt is required for the game
 library: the app uses Android's Storage Access Framework (SAF).
 
 ## Import a folder
@@ -59,7 +59,7 @@ input, optional virtual-keypad composition, save states, and guest-file
 persistence. The Android frontend supplies:
 
 - direct touch coordinates as libretro pointer input;
-- keyboard and on-screen keypad input;
+- keyboard, gamepad/analog-stick, and on-screen keypad input;
 - portrait/landscape orientation for the core's keypad layout;
 - save-state and restart actions;
 - persistent guest-file storage and screen-profile selection.

@@ -2,7 +2,9 @@ package com.vxpemu.android.ui.screens
 
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
@@ -30,7 +32,9 @@ class GameActivity : AppCompatActivity() {
     private var gameUri: String? = null
     private var fileName: String? = null
     private var gameKey: String? = null
+    @Volatile
     private var prepared: GameRuntime.PreparedGame? = null
+    @Volatile
     private var loaded = false
     private val running = AtomicBoolean(true)
     private val paused = AtomicBoolean(false)
@@ -54,6 +58,7 @@ class GameActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.save_state_button).setOnClickListener { saveState() }
         findViewById<MaterialButton>(R.id.load_state_button).setOnClickListener { loadState() }
         findViewById<MaterialButton>(R.id.restart_button).setOnClickListener { restartGame() }
+        findViewById<MaterialButton>(R.id.toggle_keypad_button).setOnClickListener { toggleKeypad() }
         if (settings.keepAwake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         updateControlVisibility()
@@ -88,7 +93,7 @@ class GameActivity : AppCompatActivity() {
             }
             loaded = true
             runOnUiThread {
-                if (running.get()) status.setText(R.string.loading_game)
+                if (running.get()) status.setText(R.string.running_game)
             }
             startFrameLoop()
         } catch (error: Exception) {
@@ -172,6 +177,16 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
+    private fun toggleKeypad() {
+        settings.virtualKeypad = !settings.virtualKeypad
+        try {
+            NativeBridge.nativeSetVirtualKeypad(settings.virtualKeypad)
+        } catch (_: Throwable) {
+            // The setting is still retained for the next launch.
+        }
+        updateControlVisibility()
+    }
+
     private fun updateControlVisibility() {
         keypadPanel.visibility = if (settings.virtualKeypad) View.GONE else View.VISIBLE
     }
@@ -205,6 +220,36 @@ class GameActivity : AppCompatActivity() {
             NativeBridge.nativeClearInput()
         } catch (_: Throwable) {
             // The activity may be closing before native initialization finishes.
+        }
+    }
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        val source = event.source
+        if (source and InputDevice.SOURCE_JOYSTICK == 0 && source and InputDevice.SOURCE_GAMEPAD == 0) {
+            return super.onGenericMotionEvent(event)
+        }
+        if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+            val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+            val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+            val leftX = if (hatX != 0f) hatX else event.getAxisValue(MotionEvent.AXIS_X)
+            val leftY = if (hatY != 0f) hatY else event.getAxisValue(MotionEvent.AXIS_Y)
+            val rightX = event.getAxisValue(MotionEvent.AXIS_Z)
+            val rightY = event.getAxisValue(MotionEvent.AXIS_RZ)
+            setAnalog(0, 0, leftX)
+            setAnalog(0, 1, leftY)
+            setAnalog(1, 0, rightX)
+            setAnalog(1, 1, rightY)
+            return true
+        }
+        return super.onGenericMotionEvent(event)
+    }
+
+    private fun setAnalog(stick: Int, axis: Int, value: Float) {
+        val normalized = (value.coerceIn(-1f, 1f) * 32767f).toInt()
+        try {
+            NativeBridge.nativeSetAnalog(stick, axis, normalized)
+        } catch (_: Throwable) {
+            // Ignore analog events during native shutdown.
         }
     }
 
@@ -250,7 +295,14 @@ class GameActivity : AppCompatActivity() {
         KeyEvent.KEYCODE_DPAD_DOWN -> KeyMapping(5, false)
         KeyEvent.KEYCODE_DPAD_LEFT -> KeyMapping(6, false)
         KeyEvent.KEYCODE_DPAD_RIGHT -> KeyMapping(7, false)
-        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> KeyMapping(3, false)
+        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+        KeyEvent.KEYCODE_BUTTON_START -> KeyMapping(3, false)
+        KeyEvent.KEYCODE_BUTTON_A -> KeyMapping(8, false)
+        KeyEvent.KEYCODE_BUTTON_B -> KeyMapping(0, false)
+        KeyEvent.KEYCODE_BUTTON_X -> KeyMapping(9, false)
+        KeyEvent.KEYCODE_BUTTON_Y -> KeyMapping(1, false)
+        KeyEvent.KEYCODE_BUTTON_L3 -> KeyMapping(14, false)
+        KeyEvent.KEYCODE_BUTTON_L1 -> KeyMapping(10, false)
         KeyEvent.KEYCODE_X -> KeyMapping(120, true)
         KeyEvent.KEYCODE_Z -> KeyMapping(122, true)
         KeyEvent.KEYCODE_S -> KeyMapping(115, true)

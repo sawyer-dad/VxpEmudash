@@ -14,7 +14,10 @@ const RTLD_NOW: c_int = 2;
 const RETRO_PIXEL_FORMAT_RGB565: u32 = 2;
 const RETRO_DEVICE_JOYPAD: u32 = 1;
 const RETRO_DEVICE_KEYBOARD: u32 = 3;
+const RETRO_DEVICE_ANALOG: u32 = 5;
 const RETRO_DEVICE_POINTER: u32 = 6;
+const RETRO_ANALOG_X: u32 = 0;
+const RETRO_ANALOG_Y: u32 = 1;
 const RETRO_POINTER_X: u32 = 0;
 const RETRO_POINTER_Y: u32 = 1;
 const RETRO_POINTER_PRESSED: u32 = 2;
@@ -209,6 +212,7 @@ struct Framebuffer {
 struct InputState {
     pad: [bool; 16],
     keyboard: HashMap<u32, bool>,
+    analog: [i16; 4],
     pointer_x: i16,
     pointer_y: i16,
     pointer_pressed: bool,
@@ -219,6 +223,7 @@ impl Default for InputState {
         Self {
             pad: [false; 16],
             keyboard: HashMap::new(),
+            analog: [0; 4],
             pointer_x: 0,
             pointer_y: 0,
             pointer_pressed: false,
@@ -324,7 +329,8 @@ unsafe extern "C" fn video_refresh_callback(
     }
     let count = width as usize * height as usize;
     let mut pixels = Vec::with_capacity(count);
-    let rows = std::slice::from_raw_parts(data as *const u8, pitch * height as usize);
+    let source_length = pitch * (height as usize - 1) + row_bytes;
+    let rows = std::slice::from_raw_parts(data as *const u8, source_length);
     for row in 0..height as usize {
         let source = &rows[row * pitch..row * pitch + row_bytes];
         for pixel in source.chunks_exact(2) {
@@ -355,13 +361,18 @@ unsafe extern "C" fn input_poll_callback() {}
 unsafe extern "C" fn input_state_callback(
     _port: u32,
     device: u32,
-    _index: u32,
+    index: u32,
     id: u32,
 ) -> i16 {
     let state = lock(input());
     match device {
         RETRO_DEVICE_JOYPAD => state.pad.get(id as usize).copied().unwrap_or(false) as i16,
         RETRO_DEVICE_KEYBOARD => state.keyboard.get(&id).copied().unwrap_or(false) as i16,
+        RETRO_DEVICE_ANALOG => {
+            let component = if id == RETRO_ANALOG_X { 0 } else if id == RETRO_ANALOG_Y { 1 } else { return 0 };
+            let stick = if index == 0 { 0 } else if index == 1 { 2 } else { return 0 };
+            state.analog[stick + component]
+        }
         RETRO_DEVICE_POINTER => match id {
             RETRO_POINTER_X => state.pointer_x,
             RETRO_POINTER_Y => state.pointer_y,
@@ -515,6 +526,20 @@ pub fn set_keyboard(id: u32, pressed: bool) {
     lock(input()).keyboard.insert(id, pressed);
 }
 
+pub fn set_analog(index: u32, axis: u32, value: i16) {
+    let stick = match index {
+        0 => 0,
+        1 => 2,
+        _ => return,
+    };
+    let component = match axis {
+        RETRO_ANALOG_X => 0,
+        RETRO_ANALOG_Y => 1,
+        _ => return,
+    };
+    lock(input()).analog[stick + component] = value;
+}
+
 pub fn clear_input() {
     *lock(input()) = InputState::default();
 }
@@ -551,7 +576,7 @@ pub fn save_state(path: &str) -> Result<(), String> {
             return Err("No game is running".to_owned());
         }
         let size = unsafe { (engine.api.serialize_size)() };
-        if size == 0 || size > 64 * 1024 * 1024 {
+        if size < 24 || size > 64 * 1024 * 1024 {
             return Err("The core returned an invalid save-state size".to_owned());
         }
         let mut buffer = vec![0u8; size];
@@ -568,7 +593,9 @@ pub fn save_state(path: &str) -> Result<(), String> {
             buffer[18],
             buffer[19],
         ]) as usize;
-        let used = 24usize.saturating_add(payload_length).min(buffer.len());
+        let used = 24usize.checked_add(payload_length)
+            .filter(|end| *end <= buffer.len())
+            .ok_or_else(|| "The core returned a malformed save-state payload".to_owned())?;
         std::fs::write(path, &buffer[..used])
             .map_err(|error| format!("Could not write save state: {error}"))
     })?

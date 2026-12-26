@@ -43,6 +43,7 @@ object NativeBridge {
     external fun nativeSetOrientation(landscape: Boolean)
     external fun nativeSetPad(id: Int, pressed: Boolean)
     external fun nativeSetKeyboard(id: Int, pressed: Boolean)
+    external fun nativeSetAnalog(index: Int, axis: Int, value: Int)
     external fun nativeClearInput()
     external fun nativeSetPointer(x: Int, y: Int, pressed: Boolean)
     external fun nativeFrameWidth(): Int

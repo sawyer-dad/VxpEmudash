@@ -64,7 +64,7 @@ or modified.
   legacy `.axf` packages
 - RGB565 video at the core's 30 FPS rate
 - Feature-phone directional, OK, soft-key, digit, `*` and `#` controls
-- Physical keyboard mapping and direct touch/pen input
+- Physical keyboard, gamepad and analog-stick mapping, plus direct touch/pen input
 - Optional core-rendered virtual phone keypad: a portrait dock or landscape
   side rails, with an Android fallback keypad when it is disabled
 - Save states and persistent guest files in app-private storage
@@ -85,6 +85,7 @@ limitations rather than treating every package as guaranteed to run.
 | X / Z | Left / right soft key |
 | S / A | `*` / `#` |
 | Number keys | Digit keys |
+| Gamepad face buttons / sticks | Soft keys, symbols, directions, and analog directions |
 | Touch on the game | Pen/touch event |
 | On-screen keypad | The corresponding phone key |
 

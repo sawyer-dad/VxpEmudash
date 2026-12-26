@@ -140,6 +140,19 @@ pub extern "system" fn Java_com_vxpemu_android_emulator_NativeBridge_nativeSetKe
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_vxpemu_android_emulator_NativeBridge_nativeSetAnalog(
+    _env: JNIEnv,
+    _class: JClass,
+    index: jint,
+    axis: jint,
+    value: jint,
+) {
+    if index >= 0 && axis >= 0 {
+        libretro::set_analog(index as u32, axis as u32, value.clamp(-32767, 32767) as i16);
+    }
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_vxpemu_android_emulator_NativeBridge_nativeClearInput(
     _env: JNIEnv,
     _class: JClass,

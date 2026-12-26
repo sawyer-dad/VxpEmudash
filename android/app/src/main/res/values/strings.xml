@@ -46,7 +46,9 @@
     <string name="load_state">Load state</string>
     <string name="restart">Restart</string>
     <string name="controls">Controls</string>
+    <string name="toggle_keypad">Toggle keypad</string>
     <string name="loading_game">Preparing game…</string>
+    <string name="running_game">Running · touch the screen or use the controls</string>
     <string name="game_error">The game could not be opened</string>
     <string name="state_saved">Save state created</string>
     <string name="state_loaded">Save state restored</string>

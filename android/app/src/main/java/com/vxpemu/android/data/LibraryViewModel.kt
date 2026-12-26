@@ -38,9 +38,18 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         if (scanning.value == true) return
         scanning.value = true
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { library.scan(uri) }
-            snapshot.value = result
-            scanning.value = false
+            try {
+                val result = withContext(Dispatchers.IO) { library.scan(uri) }
+                snapshot.value = result
+            } catch (error: Exception) {
+                snapshot.value = GameLibrary.ScanResult(
+                    "Game folder",
+                    emptyList(),
+                    error.message ?: "The game folder could not be scanned",
+                )
+            } finally {
+                scanning.value = false
+            }
         }
     }
 }

@@ -71,6 +71,15 @@
                 android:icon="@drawable/ic_restart"
                 android:text="@string/restart"
                 android:textColor="#FFD5E8ED" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/toggle_keypad_button"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:icon="@drawable/ic_keyboard"
+                android:text="@string/toggle_keypad"
+                android:textColor="#FFD5E8ED" />
         </LinearLayout>
     </HorizontalScrollView>
 
