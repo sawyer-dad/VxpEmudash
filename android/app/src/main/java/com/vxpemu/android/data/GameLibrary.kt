@@ -88,22 +88,24 @@ class GameLibrary(private val context: Context) {
         null
     }
 
-    private fun readPackage(file: DocumentFile): ByteArray? = try {
-        val stream = context.contentResolver.openInputStream(file.uri) ?: return null
-        stream.use { input ->
-            val output = ByteArrayOutputStream()
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                if (count == 0) continue
-                if (output.size() + count > MAX_INSPECT_BYTES) return null
-                output.write(buffer, 0, count)
+    private fun readPackage(file: DocumentFile): ByteArray? {
+        try {
+            val stream = context.contentResolver.openInputStream(file.uri) ?: return null
+            return stream.use { input ->
+                val output = ByteArrayOutputStream()
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (count == 0) continue
+                    if (output.size() + count > MAX_INSPECT_BYTES) return null
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
             }
-            output.toByteArray()
+        } catch (_: Exception) {
+            return null
         }
-    } catch (_: Exception) {
-        null
     }
 
     private fun decodeIcon(bytes: ByteArray): Bitmap? {

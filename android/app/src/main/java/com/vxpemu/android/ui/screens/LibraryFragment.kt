@@ -9,7 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.activity.result.contract.OpenDocumentTree
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
@@ -34,7 +34,7 @@ class LibraryFragment : Fragment() {
     private var allGames: List<GameEntry> = emptyList()
     private var query = ""
 
-    private val folderPicker = registerForActivityResult(OpenDocumentTree()) { uri ->
+    private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             FolderPermissions.remember(requireContext(), uri)
             viewModel.importFolder(uri)
