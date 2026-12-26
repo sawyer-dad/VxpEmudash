@@ -103,10 +103,16 @@ jobs:
           ./scripts/build-android-apk.sh 2>&1 | tee "$RUNNER_TEMP/android-build.log"
 
       - name: Report build diagnostics
-        if: failure()
+        if: always()
         run: |
           if [[ -f "$RUNNER_TEMP/android-build.log" ]]; then
-            tail -n 80 "$RUNNER_TEMP/android-build.log" | while IFS= read -r line; do
+            {
+              echo '### Android build log'
+              echo '```text'
+              cat "$RUNNER_TEMP/android-build.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E 'error(\[[^]]+\])?:|^ *--> |^help:' "$RUNNER_TEMP/android-build.log" | head -n 20 | while IFS= read -r line; do
               line="${line//%/%%}"
               line="${line/$'\r'/}"
               echo "::error::$line"

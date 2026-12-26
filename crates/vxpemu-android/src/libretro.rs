@@ -396,7 +396,7 @@ fn engine() -> &'static Mutex<Option<Engine>> {
 
 pub fn initialize(directory: &str) -> Result<(), String> {
     let api = CoreApi::load(directory)?;
-    let engine = Engine { api, loaded: false };
+    let new_engine = Engine { api, loaded: false };
     let mut slot = lock(engine());
     if let Some(previous) = slot.as_mut() {
         unsafe {
@@ -406,7 +406,7 @@ pub fn initialize(directory: &str) -> Result<(), String> {
             (previous.api.deinit)();
         }
     }
-    *slot = Some(engine);
+    *slot = Some(new_engine);
     Ok(())
 }
 

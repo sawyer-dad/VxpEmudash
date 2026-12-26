@@ -7,7 +7,7 @@ use std::ffi::c_void;
 use std::ptr;
 
 use jni::objects::{JByteArray, JByteBuffer, JClass, JObject, JString, JValue};
-use jni::sys::{jboolean, jbyteArray, jint, jobject, jstring, JNI_VERSION_1_6};
+use jni::sys::{jboolean, jint, jobject, jstring, JNI_VERSION_1_6};
 use jni::{JNIEnv, JavaVM};
 
 fn java_string(env: &mut JNIEnv, value: String) -> jstring {
