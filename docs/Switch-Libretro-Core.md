@@ -9,10 +9,10 @@ yet, so nothing here is a support claim.
 | Switch 2 (libounce) | `vxpemu_libretro_libounce.nro` | core NRO |
 | Switch 1 (libnx) | `vxpemu_libretro_libnx.nro` | RetroArch NRO with the core linked in |
 
-The nightly and release workflows ship them as
-`vxpemu-switch2-libretro.tar.gz` and `vxpemu-switch1-libretro.tar.gz`. The
-libretro buildbot runs the two builds as `allow_failure` jobs; in this
-repository's GitHub workflows they are part of the release pipeline.
+> **Release scope:** the official project release contains only an Android APK
+> and its SHA-256 checksum. These Switch builds are manual developer
+> references, not published release artifacts. The libretro buildbot may run
+> the two builds as `allow_failure` jobs for core development.
 
 ## Switch 2 (libounce)
 
@@ -135,5 +135,6 @@ If you only need the archive for your own libnx frontend, stop after the
 Switch 2 NRO: the build is ci-templates' `rust-libounce.yml` (the
 `libretro-build-libounce-aarch64` job in `.gitlab-ci.yml`), in the
 `libretro-build-libounce-devkitpro` image, which has devkitA64, libounce, Rust
-nightly with rust-src and the newlib shim. The `build-switch2` job of
-`.github/workflows/nightly-build.yml` runs the same steps in a readable form.
+nightly with rust-src and the newlib shim. These steps remain available as a
+manual developer reference; the official nightly and tagged workflows now
+build only the Android APK and checksum.

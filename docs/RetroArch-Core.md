@@ -20,16 +20,12 @@ target/release/vxpemu.dll        → $RETRO_ARCH_HOME/cores/vxpemu_libretro.dll
 crates/vxpemu-libretro/vxpemu_libretro.info → $RETRO_ARCH_HOME/info/
 ```
 
-Prebuilt cores for Windows, macOS, Linux (x86_64, aarch64, i686, armhf),
-Android, iOS, webOS, and the browser (EmulatorJS) come from the rolling
-`nightly-build` release.
-
-Nintendo Switch 1 and 2 builds (`vxpemu-switch1-libretro.tar.gz`,
-`vxpemu-switch2-libretro.tar.gz`) ship in the same release; see
-[Switch Libretro Core](Switch-Libretro-Core.md).
-
-The Vita build is VPK-based; see
-[PS Vita Libretro Core](PSV-Libretro-Core.md).
+The official project release is Android-only and contains just an APK and its
+SHA-256 checksum. The commands in this document are for developers building a
+core manually for another libretro frontend; they do not produce an official
+release asset. The Android application embeds the core and does not require a
+separate RetroArch installation. Other platform notes are retained only as
+manual developer references and are not published release bundles.
 ## Content
 
 - Extensions: `.vxp` (VRE and MRE), `.axf` (VRE 1.x)

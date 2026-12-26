@@ -13,14 +13,16 @@ loads a user-selected `.vxp` or `.axf` through a blob URL and uses `data/` as
 `EJS_pathtodata`. The published player lives at
 <https://AloysHF.github.io/VxpEmu/play.html>.
 
-`.github/workflows/pages.yml` deploys `site/` at the repository root and
-fetches the pinned EmulatorJS runtime plus the `vxpemu-emulatorjs.zip` core
-from the rolling `nightly-build` release. It refuses to deploy when either
-WASM bundle is missing, so `play.html` never ships without its core.
+`.github/workflows/pages.yml` deploys `site/` at the repository root and builds
+the pinned EmulatorJS core locally before deployment. It refuses to deploy when
+either WASM bundle is missing, so `play.html` never ships without its core.
+The official project release is Android-only and contains only an APK and its
+SHA-256 checksum; the browser bundle is not a release asset.
 
 ## What you get
 
-Each nightly publishes a single asset:
+A local developer build produces a single bundle (not an official release
+asset):
 
 | File | Contents |
 |------|----------|
@@ -126,8 +128,8 @@ a different title is rejected.
 
 ## Building the bundle
 
-The nightly workflow runs this automatically. To build locally you need an
-activated [emsdk](https://emscripten.org/docs/getting_started/downloads.html)
+The Pages workflow builds this bundle for the browser demo. To build it locally
+you need an activated [emsdk](https://emscripten.org/docs/getting_started/downloads.html)
 (`emmake` in `PATH`), `p7zip`, `zip`, and the pinned nightly toolchain:
 
 ```bash
@@ -146,6 +148,6 @@ and writes `out/vxpemu-emulatorjs.zip`. `--work-dir` moves the RetroArch
 checkout out of `target/`, which matters on CI because `rust-cache` restores
 `target/` without the checkout's `.git`.
 
-The Pages deployment fetches the pinned EmulatorJS runtime, downloads the
-`vxpemu-emulatorjs.zip` asset from the rolling `nightly-build` release, and
-redeploys after every successful Nightly Build.
+The Pages deployment fetches the pinned EmulatorJS runtime and builds the
+`vxpemu-emulatorjs.zip` bundle locally before redeploying. It is not downloaded
+from the Android-only nightly or tagged release.

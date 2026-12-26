@@ -8,8 +8,9 @@ CI job links the core into RetroArch itself and packages the result as a VPK.
 |---------|----------|-------|
 | PS Vita | `vxpemu_libretro.vpk` | RetroArch with VxpEmu linked in (TITLE_ID `VXPE00001`) |
 
-The nightly and release workflows ship it as
-`vxpemu-vita-libretro.tar.gz` next to `vxpemu_libretro.info`.
+> **Release scope:** the official project release contains only an Android APK
+> and its SHA-256 checksum. The VPK instructions below are a manual developer
+> reference, not a published release artifact.
 
 The libretro buildbot runs the same build as the `libretro-build-vita-armv7`
 job in `.gitlab-ci.yml` (`allow_failure`, like the Switch jobs), producing
@@ -24,9 +25,9 @@ gives the C cores, for the buildbot's own packaging pipeline.
    [PIB Configuration Tool](https://github.com/SonicMastr/PIB-Configuration-Tool/releases)
    and ShaRKF00D both install them. Without these modules RetroArch's GL
    video driver exits with `C2-12828-1` during startup.
-2. Download `vxpemu_libretro.vpk` from the
-   [Releases](https://github.com/AloysHF/VxpEmu/releases) page, copy it to the
-   memory card and install it with VitaShell.
+2. Build the VPK locally using the developer instructions below, copy it to
+   the memory card, and install it with VitaShell. It is not included in the
+   official Android-only release.
 3. Put the game files under `ux0:retrovita/roms/vxpemu/` (one subfolder per game when a title
    needs several files, e.g. a disc image and its cue sheet). Supported
    extensions: `vxp|axf`. Launching RetroArch once also creates the

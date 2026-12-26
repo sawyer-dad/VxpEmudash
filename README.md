@@ -1,191 +1,152 @@
-# VxpEmu — A VRE/MRE (.vxp) application emulator written in Rust
+# VxpEmu for Android
 
 <p align="center">
   <img src="res/logo-banner.png" alt="VxpEmu" width="600">
 </p>
 
 <p align="center">
-  <a href="https://aloyshf.github.io/VxpEmu/"><img src="https://img.shields.io/badge/Website-VxpEmu-4F8CFF?logo=githubpages&logoColor=white" alt="Website"></a>
-  <a href="https://github.com/AloysHF/VxpEmu/actions/workflows/ci.yml"><img src="https://github.com/AloysHF/VxpEmu/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://git.libretro.com/libretro/vxpemu/-/pipelines"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.libretro.com%2Fapi%2Fv4%2Fprojects%2Flibretro%252Fvxpemu%2Fpipelines%3Fref%3Dmaster%26per_page%3D1&query=%24%5B0%5D.status&label=Pipeline%20Status&logo=gitlab&cacheSeconds=300" alt="Gitlab Pipeline Status" ></a>
-  <a href="https://github.com/AloysHF/VxpEmu/releases/latest"><img src="https://img.shields.io/github/v/release/AloysHF/VxpEmu" alt="Release"></a>
-  <a href="https://github.com/AloysHF/VxpEmu/releases"><img src="https://img.shields.io/github/downloads/AloysHF/VxpEmu/total" alt="Downloads"></a>
-  <a href="https://sonarcloud.io/dashboard?id=AloysHF_VxpEmu"><img src="https://sonarcloud.io/api/project_badges/measure?project=AloysHF_VxpEmu&metric=alert_status" alt="Quality Gate Status"></a>
+  <a href=".github/workflows/android.yml"><img src="https://github.com/sawyer-dad/VxpEmudash/actions/workflows/android.yml/badge.svg" alt="Android APK CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%203.0-blue.svg" alt="License: GPL 3.0"></a>
-  <a href="https://discord.gg/E4SQjXUkZy"><img src="https://img.shields.io/badge/Discord-Join%20Us-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://qm.qq.com/q/LAO7DKAWUC"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-Join%20Us-12B7F5?logo=tencent-qq&logoColor=white" alt="QQ Group"></a>
+  <a href="docs/Game-Compatibility.md"><img src="https://img.shields.io/badge/Android-9%2B%20(API%2028)-4F8CFF" alt="Android 9 or newer"></a>
 </p>
 
-VxpEmu is a Rust emulator for the VRE and MRE application platforms — the
-download-and-run application ecosystem operated by Vogins and MediaTek on
-MTK-based feature phones from 2009 through the early 2020s. Applications
-ship as `.vxp` packages containing position-independent ARM machine code
-that resolves platform APIs at load time through `vm_get_sym_entry`, run on
-128×160 through 480×800 RGB565 screens, and store their text in UCS-2. The
-earlier VRE 1.x generation uses the `.axf` ELF container. VxpEmu loads both
-package formats and, through a pure-Rust high-level emulation of the
-platform, aims to run them on the desktop and in RetroArch.
+VxpEmu is a native Android emulator for the Vogins VRE and MediaTek MRE
+feature-phone application platforms. It runs `.vxp` and legacy `.axf`
+packages through the existing Rust **libretro core**. The Android application
+is a frontend and integration layer: it does not reimplement the CPU,
+package loader, guest API bridge, renderer, or save-state engine.
 
-VxpEmu uses the `vxpemu` command, crates and libretro core identifiers.
+## Android release
 
-## Status
+The official project release contains **only these two files**:
 
-> **Experimental (version 0.1.0).** Scripted gameplay is verified for a VRE
-> `.axf` title and an MRE `.vxp` title in the standalone and libretro
-> builds. The [compatibility list](docs/Game-Compatibility.md) records
-> the tested packages, controls, and known limitations.
+- `VxpEmu-0.1.0.apk` — the signed, universal Android application
+- `VxpEmu-0.1.0.apk.sha256` — its SHA-256 checksum
 
-## Features
+There is no separate RetroArch core download, ZIP, TAR archive, or desktop
+binary in the Android release. The required `libvxpemu.so` core and the JNI
+frontend are packaged inside the APK for every supported ABI.
 
-### Implemented
+Install the APK on **Android 9 (API 28) or newer**. The APK includes 32-bit
+and 64-bit native libraries for `arm64-v8a`, `armeabi-v7a`, `x86`, and
+`x86_64`. Native libraries are linked with 16 KiB page alignment for recent
+Android releases.
 
-- **Package format detection** — regular, compressed, and ELF `.vxp`
-  layouts plus VRE 1.x `.axf`. The loader reconstructs compressed firmware
-  images directly from zlib or raw LZMA1 streams.
-- **ARMv5TE interpreter** — user-mode ARM and Thumb states: data processing,
-  word/halfword/signed transfers, doubleword and block transfers, multiply, the branch
-  family (B/BL/BX/BLX), long Thumb branches, stack operations, and typed
-  halts for unimplemented encodings
-- **ELF loading** — `ET_EXEC` and `ET_DYN` images with `PT_LOAD` mapping,
-  ARM dynamic relocations (`RELATIVE`/`ABS32`/`JUMP_SLOT`), and explicit
-  errors for unresolved imports
-- **VRE and MRE boot protocols** — segment mapping, the boot argument
-  block, and VRE static-base data relocation
-- **`vm_` API bridge** — symbol resolution (`vm_get_sym_entry`), screen
-  geometry, time, vsprintf, GB2312→UCS-2 conversion, wstrlen, the file
-  family (open/close/read/write/getsize/mkdir over in-memory handles),
-  heap (malloc/calloc/free/realloc), and the graphics family
-  (layers, fillrect, drawtext with embedded CJK glyphs, string metrics)
-- **Event loop** — CREATE and PAINT at startup, with keypad transitions
-  and periodic guest timers during execution
-- **Rendering** — RGB565 layer composition, transparent and tiled image
-  blits, right-angle canvas rotation, VRE text clipping and resource-ID
-  drawing, and headless PNG capture of the presented frame
-- **Feature-phone screen model** — 240×320 by default, with both frontends
-  reading resolution hints such as `480x800` from the package path
-- **Package resources** — lookup of images, strings, and other assets in
-  ELF and compressed packages, including file-based resource archives and
-  both file-relative and resource-section-relative offsets
-- **Guest file system** — drive-letter paths over in-memory storage,
-  including the executable path used by file-based resource loaders
-- **Standalone frontend** — the `vxpemu` binary opens a scaled minifb window
-  (`--scale`), maps host keys onto the phone keypad, rebinds any guest key
-  with `--remap GUEST_KEY:KEY`, and can draw an optional virtual keypad
-  (`--virtual-keypad`); it also offers headless inspection, frame statistics,
-  CPU traces, and PNG capture
-- **Guest file persistence** — `--persist-dir` loads save files at boot and
-  writes guest changes back immediately; the libretro core uses the frontend
-  save directory
-- **Guest file selection** — applications such as NesGo can open files from
-  guest storage with the keypad or by tapping a file name
-- **Libretro core** — loads content, dispatches the unified RetroPad layout
-  (including analog sticks and the L3 number layer) and the matching direct
-  keyboard input (`RETRO_DEVICE_KEYBOARD`), presents the guest framebuffer
-  (optionally with a virtual phone keypad), and supports content-bound
-  save states (bincode + LZ4 + CRC32)
-
-### Planned (Roadmap)
-
-- **Broader `vm_` surface** — remaining graphics, resource, and device APIs
-- **Remaining Thumb coverage** — encodings seen after the first ET_DYN
-  bring-up pass still stop with typed halts
-- **Package compatibility** — remaining boot, runtime, and display issues
-  across both generations
-- **Audio** — the `vm_` audio bridge and MIDI/PCM playback (no samples yet)
-- **Network services** — the platform's online features
-
-## Usage
-
-### Interactive Window (Standalone Mode)
+Verify the download before installing it:
 
 ```bash
-cargo run --release -p vxpemu -- path/to/app.vxp
+sha256sum -c VxpEmu-0.1.0.apk.sha256
 ```
 
-Opens the emulated phone screen in a scaled window (`--scale`, default 2).
-Arrow keys drive the D-pad, Enter is OK, X/Z are the left/right soft keys,
-S/A are `*`/`#`, and 0–9 are the number keys. Rebind any guest key with
-`--remap GUEST_KEY:KEY` (for example `--remap enter:space`). A connected
-physical gamepad uses the same RetroPad layout as the libretro core, with L3
-as the number-layer modifier (see
-[Standalone Emulator](docs/Standalone-Emulator.md)).
-The left mouse button controls the guest pen. Press Escape to quit. Use
-`--screen WIDTHxHEIGHT` to select the device panel explicitly.
+## First launch and game library
 
-`--virtual-keypad` draws an on-screen phone keypad around the guest screen
-(a 3x7 dock below in portrait, or two 3x4 side rails in landscape); click or
-drag on it to press keys while the guest screen keeps its pen input.
+1. Open VxpEmu and choose **Import game folder** when prompted.
+2. Select a folder containing `.vxp` or `.axf` files with Android's folder
+   picker. The app uses the Storage Access Framework and does not request
+   broad storage access.
+3. Folders are scanned recursively. Each package appears in the Material
+   library with its title, format, screen hint, size, and **original artwork
+   extracted from the package's `.vm_res` resources** when available.
+4. Tap a game to open it. Use **Rescan** after adding or removing packages,
+   or **Forget imported folder** in Settings to start over.
 
-Use `--persist-dir DIR` to keep guest-created files on disk across runs
-(save data loads back at boot); the RetroArch core persists under the
-frontend save directory automatically.
+The folder permission is remembered when the document provider supports it.
+Because the libretro core requires a real full path, the selected package is
+copied to app-private runtime storage immediately before it is opened. The
+original folder remains the source of the library; no game files are uploaded
+or modified.
 
-### Package Inspection and Headless Runs
+## Included Android features
+
+- Material 3 library, search, Settings, About, empty states, and adaptive app
+  icons using the VxpEmu branding
+- Original package-icon extraction for regular, compressed, ELF `.vxp`, and
+  legacy `.axf` packages
+- RGB565 video at the core's 30 FPS rate
+- Feature-phone directional, OK, soft-key, digit, `*` and `#` controls
+- Physical keyboard mapping and direct touch/pen input
+- Optional core-rendered virtual phone keypad: a portrait dock or landscape
+  side rails, with an Android fallback keypad when it is disabled
+- Save states and persistent guest files in app-private storage
+- Automatic screen detection from package paths plus fixed screen profiles
+- Keep-screen-on option and portrait/landscape-aware keypad layout
+
+The current core does not produce guest audio or online network services.
+Compatibility remains package-dependent; consult the
+[compatibility list](docs/Game-Compatibility.md) for tested titles and known
+limitations rather than treating every package as guaranteed to run.
+
+## Controls
+
+| Android input | VRE/MRE input |
+| --- | --- |
+| D-pad or arrow keys | Directions |
+| Enter / DPAD center | OK / confirm |
+| X / Z | Left / right soft key |
+| S / A | `*` / `#` |
+| Number keys | Digit keys |
+| Touch on the game | Pen/touch event |
+| On-screen keypad | The corresponding phone key |
+
+The gameplay screen also provides **Save state**, **Load state**, and
+**Restart** actions. Guest-created files persist when **Save guest files** is
+enabled in Settings.
+
+## Build from source
+
+Requirements:
+
+- Rust stable and `cargo-ndk`
+- Android NDK r27c
+- JDK 17 and Android SDK 35
+- Android targets `aarch64-linux-android`, `armv7-linux-androideabi`,
+  `i686-linux-android`, and `x86_64-linux-android`
 
 ```bash
-cargo run --release -p vxpemu -- path/to/app.vxp --info
-cargo run --release -p vxpemu -- path/to/app.vxp --headless --frames 60
+rustup target add aarch64-linux-android armv7-linux-androideabi \
+  i686-linux-android x86_64-linux-android
+cargo install cargo-ndk --locked
+export ANDROID_NDK_HOME=/path/to/android-ndk-r27c
+./scripts/build-android-apk.sh
 ```
 
-Headless runs and PNG captures do not open a window. The command below runs
-200 deterministic frames and saves the presented frame:
+The script builds the existing `vxpemu-libretro` core and the new
+`vxpemu-android` JNI bridge, stages both libraries for all four ABIs, and
+runs the Gradle release build. Generated native libraries and build outputs
+are ignored by Git.
+
+For a signed local release, provide a keystore through the environment:
 
 ```bash
-vxpemu path/to/app.vxp --screenshot shot.png --screenshot-frames 200 \
-  --press 30:lsk --press 65:ok --tap 90:120:160
+export ANDROID_KEYSTORE_PATH=/secure/path/release.keystore
+export ANDROID_KEYSTORE_PASSWORD='...'
+export ANDROID_KEY_ALIAS='...'
+export ANDROID_KEY_PASSWORD='...'
+./scripts/build-android-apk.sh
 ```
 
-`--press` repeats `frame:key` pairs (`up`, `down`, `left`, `right`, `ok`,
-`lsk`, `rsk`, `0`-`9`, `star`, `pound`). `--tap` takes `frame:x:y`
-triples in guest coordinates.
+CI creates an ephemeral signing key only when production signing variables
+are not configured. Keep production keys in your secret manager, never in
+this repository. The resulting `dist/` directory intentionally contains only
+the APK and its `.sha256` file.
 
-## Building
+## Project layout
 
-Requires [Rust](https://www.rust-lang.org/tools/install) (stable); the
-workspace uses edition 2021. Use `cargo build --workspace` to build both
-frontends and the shared core. A plain `cargo build` builds the libretro
-core and its dependencies.
-
-## Architecture
-
-```
-crates/
-├── vxpemu-core/       Platform-independent emulator core (library)
-│   └── src/
-│       ├── format.rs      Package detection, inflate, compressed layout
-│       ├── tags.rs        VDE10 tag block + UCS-2/GB18030 decoding
-│       ├── loader.rs      ELF32/ARM header, PT_LOAD, dynamic relocations
-│       ├── memory.rs      Flat little-endian guest address space
-│       ├── cpu.rs         ARMv5TE ARM/Thumb interpreter
-│       ├── api.rs         vm_get_sym_entry symbol slots
-│       ├── emulator.rs    VxpMachine: boot, event loop, vm_ dispatch
-│       ├── display.rs     RGB565 framebuffer, text, blitting
-│       ├── input.rs       Feature-phone keypad model
-│       ├── vfs.rs         Guest file system + host persistence
-│       ├── vsprintf.rs    C-style guest string formatting
-│       ├── save_state.rs  Versioned, CRC-checked machine snapshots
-│       └── error.rs       Shared thiserror enum
-├── vxpemu/            Standalone desktop frontend (headless modes)
-└── vxpemu-libretro/    Libretro core (cdylib named `vxpemu`)
-```
-
-The workspace `default-members` targets the libretro core so cross-target
-buildbots do not need desktop GUI libraries. See
-[Architecture](docs/architecture.md) for details.
+| Path | Purpose |
+| --- | --- |
+| `crates/vxpemu-core` | Platform-independent emulator, package parser, renderer, input, and save states |
+| `crates/vxpemu-libretro` | Existing libretro `libvxpemu.so` core; reused unchanged by the app |
+| `crates/vxpemu-android` | Thin JNI/libretro frontend and read-only package-icon inspector |
+| `android/` | Kotlin Material UI, SAF library, settings, gameplay, and Gradle configuration |
+| `scripts/build-android-apk.sh` | Reproducible multi-ABI APK and checksum build |
 
 ## Documentation
 
+- [Android APK guide](docs/Android-Libretro-Core.md)
+- [Release process](docs/Release-Process.md)
+- [VXP/AXF package format](docs/Vxp-Format.md)
+- [Game compatibility](docs/Game-Compatibility.md)
 - [Architecture](docs/architecture.md)
-- [VXP Package Format](docs/Vxp-Format.md)
-- [Game Compatibility](docs/Game-Compatibility.md)
-- [Standalone Emulator](docs/Standalone-Emulator.md)
-- [RetroArch Core](docs/RetroArch-Core.md)
-- [Android Libretro Core](docs/Android-Libretro-Core.md)
-- [iOS Libretro Core](docs/iOS-Libretro-Core.md)
-- [EmulatorJS Core](docs/EmulatorJS-Core.md)
-- [Release Process](docs/Release-Process.md)
-- [Contributing](docs/CONTRIBUTING.md)
+- [RetroArch core controls and options](docs/RetroArch-Core.md)
 
-## License
-
-VxpEmu is licensed under the [GPL-3.0-or-later](LICENSE).
+VxpEmu is distributed under the [GPL-3.0-or-later](LICENSE) license.

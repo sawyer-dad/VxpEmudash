@@ -1,5 +1,9 @@
 # Standalone Emulator
 
+> **Release scope:** the official project release contains only an Android APK
+> and its SHA-256 checksum. The desktop frontend below is a developer and
+> compatibility-testing tool, not a published release binary.
+
 The `vxpemu` binary is the standalone desktop frontend. By default it opens
 an interactive window; headless modes provide deterministic inspection and
 capture for the compatibility corpus.

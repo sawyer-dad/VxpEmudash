@@ -17,9 +17,8 @@ applications on iPhone / iPad.
 - iPhone or iPad (arm64, iOS 15+)
 - RetroArch 1.17.0 IPA
   ([official download](https://buildbot.libretro.com/stable/1.17.0/apple/ios-arm64/RetroArch.ipa))
-- `vxpemu_libretro_ios.dylib` from the
-  [Releases](https://github.com/AloysHF/VxpEmu/releases) page (when available),
-  or built locally (see below)
+- `vxpemu_libretro_ios.dylib` built locally (see below). The official project
+  release is Android-only and contains only an APK and its checksum.
 - A file manager and IPA signing app (e.g. ESign, SideStore, or AltStore)
 
 ### Step 1: Rename IPA to ZIP and extract
