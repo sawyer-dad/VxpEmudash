@@ -32,7 +32,7 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _reserved: *mut c_void) -> jint {
     {
         let _ = android_logger::init_once(
             android_logger::Config::default()
-                .with_max_level(log::Level::Debug)
+                .with_max_level(log::LevelFilter::Debug)
                 .with_tag("VxpEmu"),
         );
     }

@@ -105,7 +105,7 @@ fn find_icon(info: &PackageInfo) -> Option<Vec<u8>> {
 
 fn icon_score(name: &str) -> u32 {
     let lower = name.to_ascii_lowercase();
-    let mut score = 1;
+    let mut score: u32 = 1;
     if lower.contains("applogo") {
         score += 100;
     } else if lower.contains("logo") {
